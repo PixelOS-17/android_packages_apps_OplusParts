@@ -26,7 +26,8 @@ public final class BypassChargingUtils {
     }
 
     public static boolean isSupported(Context context) {
-        return HealthInterface.isChargingControlSupported(context);
+        return FileUtils.fileExists(BYPASS_CHARGING_NODE)
+                && HealthInterface.isChargingControlSupported(context);
     }
 
     public static boolean isChargeLimitEnabled(Context context) {

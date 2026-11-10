@@ -23,8 +23,13 @@ public final class LtpoHelper {
         // Utility class
     }
 
+    /** Unlike {@link #isSupported}, works before {@link #restoreLtpo} has turned test_te on. */
+    public static boolean hasNode() {
+        return FileUtils.fileExists(LTPO_NODE);
+    }
+
     public static boolean isSupported() {
-        return FileUtils.fileExists(LTPO_NODE) && isTestTeSupported();
+        return hasNode() && isTestTeSupported();
     }
 
     public static boolean isLtpoEnabled(Context context) {
@@ -62,6 +67,14 @@ public final class LtpoHelper {
     }
 
     public static void restoreLtpo(Context context) {
+        if (!hasNode()) {
+            return;
+        }
+
+        if (!FileUtils.writeLine(TEST_TE_NODE, "1")) {
+            Log.w(TAG, "Failed to enable " + TEST_TE_NODE);
+        }
+
         if (!isSupported()) {
             return;
         }
