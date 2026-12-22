@@ -19,6 +19,9 @@ import org.lineageos.settings.otg.ForceOtgSwitchesProvider
 import org.lineageos.settings.otg.ForceOtgTileService
 import org.lineageos.settings.otg.ForceOtgUtils
 import org.lineageos.settings.pluskey.PlusKeySettingsActivity
+import org.lineageos.settings.power.PerformanceModeEntriesProvider
+import org.lineageos.settings.power.PerformanceModeTileService
+import org.lineageos.settings.power.PowerModes
 
 /**
  * Hides Settings entries and tiles for features the device doesn't have, by disabling their
@@ -38,6 +41,9 @@ object SettingsEntries {
                 com.android.internal.R.array.config_deviceKeyHandlerClasses
             ).contains(PLUS_KEY_HANDLER)
         )
+        val performanceMode = PowerModes.isSupported()
+        setEnabled(context, PerformanceModeEntriesProvider::class.java, performanceMode)
+        setEnabled(context, PerformanceModeTileService::class.java, performanceMode)
         val bypassCharging = BypassChargingUtils.isSupported(context)
         setEnabled(context, BypassChargingSwitchesProvider::class.java, bypassCharging)
         setEnabled(context, BypassChargingTileService::class.java, bypassCharging)
