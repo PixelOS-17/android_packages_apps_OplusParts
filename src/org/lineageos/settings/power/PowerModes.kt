@@ -16,6 +16,7 @@ import android.os.HandlerThread
 import android.os.PowerManager
 import android.os.RemoteException
 import android.os.ServiceManager
+import android.provider.Settings
 import android.util.Log
 import google.hardware.power.extension.pixel.IPowerExt
 import org.lineageos.settings.utils.PreferenceUtils
@@ -35,6 +36,7 @@ object PowerModes {
     private const val EXTREME_SAVER_KEY = "is_flipendo_aggressive"
 
     const val KEY_PERFORMANCE_MODE = "performance_mode"
+    private const val KEY_SAVED_TOUCH_RATE = "performance_mode_saved_touch_rate"
 
     private fun powerExt() =
         IPowerExt.Stub.asInterface(ServiceManager.getService(POWER_HAL)?.getExtension())
@@ -58,9 +60,24 @@ object PowerModes {
             return false
         }
         if (!setHint(HINT_PERFORMANCE, enabled)) return false
+        if (enabled != isPerformanceEnabled(context)) setHighTouchPollingRate(context, enabled)
         PreferenceUtils.getSharedPreferences(context).edit()
             .putBoolean(KEY_PERFORMANCE_MODE, enabled).apply()
         return true
+    }
+
+    /** Use the highest touch report rate, then put the user's own choice back. */
+    private fun setHighTouchPollingRate(context: Context, enabled: Boolean) {
+        val resolver = context.contentResolver
+        val prefs = PreferenceUtils.getSharedPreferences(context)
+        val key = Settings.System.HIGH_TOUCH_POLLING_RATE_ENABLE
+        if (enabled) {
+            prefs.edit().putInt(KEY_SAVED_TOUCH_RATE, Settings.System.getInt(resolver, key, 0))
+                .apply()
+            Settings.System.putInt(resolver, key, 1)
+        } else {
+            Settings.System.putInt(resolver, key, prefs.getInt(KEY_SAVED_TOUCH_RATE, 0))
+        }
     }
 
     // shortcut: a power HAL that crashes loses its hints until the next change, link to its death
